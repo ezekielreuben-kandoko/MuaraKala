@@ -1,0 +1,94 @@
+package com.example.muarakala.util
+
+import android.content.Context
+import android.graphics.Bitmap
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleOwner
+import java.io.File
+
+object CameraHelper {
+
+    fun bindPhotoCaptureCamera(
+        context: Context,
+        lifecycleOwner: LifecycleOwner,
+        previewView: PreviewView,
+        lensFacing: Int = CameraSelector.LENS_FACING_BACK,
+        flashMode: Int = ImageCapture.FLASH_MODE_OFF,
+        onImageCaptureReady: (ImageCapture) -> Unit,
+        onError: (String) -> Unit = {}
+    ) {
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+        val mainExecutor = ContextCompat.getMainExecutor(context)
+
+        cameraProviderFuture.addListener({
+            try {
+                val cameraProvider = cameraProviderFuture.get()
+                val preview = Preview.Builder().build().also {
+                    it.surfaceProvider = previewView.surfaceProvider
+                }
+
+                val imageCapture = ImageCapture.Builder()
+                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                    .setFlashMode(flashMode)
+                    .build()
+
+                val cameraSelector = CameraSelector.Builder()
+                    .requireLensFacing(lensFacing)
+                    .build()
+
+                cameraProvider.unbindAll()
+                cameraProvider.bindToLifecycle(
+                    lifecycleOwner,
+                    cameraSelector,
+                    preview,
+                    imageCapture
+                )
+                onImageCaptureReady(imageCapture)
+            } catch (e: Exception) {
+                onError(e.localizedMessage ?: "Camera hardware unavailable on this device.")
+            }
+        }, mainExecutor)
+    }
+
+    fun capturePhotoBitmap(
+        context: Context,
+        imageCapture: ImageCapture?,
+        guestName: String,
+        onPhotoCaptured: (Bitmap) -> Unit,
+        onError: (String) -> Unit = {}
+    ) {
+        val mainExecutor = ContextCompat.getMainExecutor(context)
+        if (imageCapture == null) {
+            onPhotoCaptured(ImageProcessor.createFallbackEditorialBitmap(guestName))
+            return
+        }
+
+        val tempFile = File(context.cacheDir, "capture_raw_${System.currentTimeMillis()}.jpg")
+        val outputOptions = ImageCapture.OutputFileOptions.Builder(tempFile).build()
+
+        imageCapture.takePicture(
+            outputOptions,
+            mainExecutor,
+            object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
+                    val bitmap = ImageProcessor.decodeBitmapWithExif(tempFile)
+                    if (bitmap != null) {
+                        onPhotoCaptured(bitmap)
+                    } else {
+                        onPhotoCaptured(ImageProcessor.createFallbackEditorialBitmap(guestName))
+                    }
+                }
+
+                override fun onError(exception: ImageCaptureException) {
+                    onPhotoCaptured(ImageProcessor.createFallbackEditorialBitmap(guestName))
+                }
+            }
+        )
+    }
+}

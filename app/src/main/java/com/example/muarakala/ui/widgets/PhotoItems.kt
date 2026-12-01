@@ -1,0 +1,168 @@
+package com.example.muarakala.ui.widgets
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.muarakala.ui.theme.BorderStrokeGray
+import com.example.muarakala.ui.theme.CharcoalGray
+import com.example.muarakala.ui.theme.InterFontFamily
+import com.example.muarakala.ui.theme.MutedSilver
+import com.example.muarakala.ui.theme.ObsidianBlack
+import com.example.muarakala.ui.theme.PlayfairDisplayFontFamily
+import com.example.muarakala.ui.theme.PureWhite
+import com.example.muarakala.ui.theme.ScrimOverlay
+
+@Composable
+fun PermanentBottomWatermarkOverlay(
+    guestName: String,
+    modifier: Modifier = Modifier,
+    compact: Boolean = true
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        ObsidianBlack.copy(alpha = 0.72f),
+                        ObsidianBlack.copy(alpha = 0.94f)
+                    )
+                )
+            )
+            .padding(
+                horizontal = if (compact) 10.dp else 16.dp,
+                vertical = if (compact) 8.dp else 14.dp
+            )
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(0.8.dp)
+                    .background(PureWhite.copy(alpha = 0.35f))
+            )
+            Spacer(modifier = Modifier.height(if (compact) 4.dp else 6.dp))
+            Text(
+                text = "MuaraKala | Taken By ${guestName.ifBlank { "Guest" }}",
+                fontFamily = PlayfairDisplayFontFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = if (compact) 11.sp else 14.sp,
+                color = PureWhite,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+@Composable
+fun PhotoUploadConfirmationModal(
+    watermarkedPreviewBitmap: Bitmap,
+    guestName: String,
+    isUploading: Boolean,
+    promptMessage: String = "Your photo has been stamped with the permanent watermark.",
+    confirmButtonText: String = "Done",
+    discardButtonText: String = "Discard Photo",
+    onConfirmUpload: () -> Unit,
+    onDiscard: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = { if (!isUploading) onDiscard() },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ScrimOverlay)
+                .padding(horizontal = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CharcoalGray, RoundedCornerShape(14.dp))
+                    .border(1.dp, BorderStrokeGray, RoundedCornerShape(14.dp))
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(0.82f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(ObsidianBlack)
+                        .border(1.dp, BorderStrokeGray, RoundedCornerShape(10.dp))
+                ) {
+                    Image(
+                        bitmap = watermarkedPreviewBitmap.asImageBitmap(),
+                        contentDescription = "Watermarked Preview",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    PermanentBottomWatermarkOverlay(
+                        guestName = guestName,
+                        compact = false,
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = promptMessage,
+                    fontFamily = InterFontFamily,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    color = PureWhite,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                SolidWhitePillButton(
+                    text = confirmButtonText,
+                    onClick = onConfirmUpload,
+                    isLoading = isUploading
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlineMonochromePillButton(
+                    text = discardButtonText,
+                    onClick = onDiscard,
+                    enabled = !isUploading,
+                    borderColor = BorderStrokeGray,
+                    textColor = MutedSilver
+                )
+            }
+        }
+    }
+}
