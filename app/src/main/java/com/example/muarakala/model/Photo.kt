@@ -1,8 +1,5 @@
 package com.example.muarakala.model
 
-/**
- * Domain model representing an uploaded photo from the PostgreSQL `photos` table.
- */
 data class Photo(
     val id: String,
     val eventId: String,

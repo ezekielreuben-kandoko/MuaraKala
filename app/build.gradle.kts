@@ -51,7 +51,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
 
-    // CameraX & ML Kit Barcode Scanning
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
@@ -59,13 +58,11 @@ dependencies {
     implementation(libs.google.mlkit.barcode.scanning)
     implementation(libs.androidx.exifinterface)
 
-    // Retrofit & OkHttp for PostgreSQL REST API
     implementation(libs.squareup.retrofit)
     implementation(libs.squareup.retrofit.converter.gson)
     implementation(libs.squareup.okhttp)
     implementation(libs.squareup.okhttp.logging)
 
-    // Coil Image Loading & ZXing QR Code Generation
     implementation(libs.coil.compose)
     implementation(libs.zxing.core)
 

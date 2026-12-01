@@ -81,6 +81,7 @@ fun PermanentBottomWatermarkOverlay(
         }
     }
 }
+
 @Composable
 fun PhotoUploadConfirmationModal(
     watermarkedPreviewBitmap: Bitmap,

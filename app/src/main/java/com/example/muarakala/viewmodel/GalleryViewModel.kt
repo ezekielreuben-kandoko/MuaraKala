@@ -19,14 +19,15 @@ class GalleryViewModel : ViewModel() {
     val uiState: StateFlow<GalleryUiState> = _uiState.asStateFlow()
 
     fun stageCapturedPhotoForConfirmation(rawBitmap: Bitmap, guestName: String) {
-        val previewWatermarked = ImageProcessor.burnPermanentWatermark(rawBitmap, guestName)
+        val watermarkedPreview = ImageProcessor.burnPermanentWatermark(rawBitmap, guestName)
         _uiState.update {
             it.copy(
                 pendingRawBitmap = rawBitmap,
-                pendingWatermarkedPreview = previewWatermarked
+                pendingWatermarkedPreview = watermarkedPreview
             )
         }
     }
+
     fun discardStagedPhoto() {
         _uiState.update {
             it.copy(

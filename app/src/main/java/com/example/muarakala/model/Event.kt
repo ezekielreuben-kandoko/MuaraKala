@@ -1,9 +1,5 @@
 package com.example.muarakala.model
 
-/**
- * Domain model representing an Event from the PostgreSQL `events` table,
- * including its relational `event_sessions` and `guests`.
- */
 data class Event(
     val id: String,
     val name: String,

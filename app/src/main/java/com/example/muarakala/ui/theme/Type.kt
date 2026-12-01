@@ -7,15 +7,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/**
- * MuaraKala Typography System:
- * - Brand & Headlines: Playfair Display (Serif)
- * - Body, Inputs & Buttons: Inter (Geometric Sans-Serif)
- * - Camera Telemetry Micro-Labels: JetBrains Mono (Monospace)
- *
- * Leaves `color` unspecified in base TextStyles so Material3 `LocalContentColor`
- * (e.g., `ObsidianBlack` on `PureWhite` buttons, `PureWhite` on dark surfaces) applies naturally.
- */
 val PlayfairDisplayFontFamily = FontFamily.Serif
 val InterFontFamily = FontFamily.SansSerif
 val JetBrainsMonoFontFamily = FontFamily.Monospace
