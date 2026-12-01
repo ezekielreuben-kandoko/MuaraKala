@@ -11,26 +11,19 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.muarakala.ui.screen.AdminDashboardScreen
-import com.example.muarakala.ui.screen.AdminEventSettingsScreen
-import com.example.muarakala.ui.screen.AdminGalleryScreen
 import com.example.muarakala.ui.screen.AdminLoginScreen
-import com.example.muarakala.ui.screen.CreateEventScreen
 import com.example.muarakala.ui.screen.EventGalleryScreen
 import com.example.muarakala.ui.screen.EventHubScreen
 import com.example.muarakala.ui.screen.FullScreenPhotoScreen
 import com.example.muarakala.ui.screen.GuestVerificationScreen
-import com.example.muarakala.ui.screen.ManageEventsScreen
-import com.example.muarakala.ui.screen.QrGeneratedScreen
 import com.example.muarakala.ui.screen.ScanQrScreen
-import com.example.muarakala.ui.screen.SelectedEventHubScreen
 import com.example.muarakala.ui.screen.TakePhotoScreen
 import com.example.muarakala.viewmodel.AdminViewModel
 import com.example.muarakala.viewmodel.GalleryViewModel
 import com.example.muarakala.viewmodel.GuestViewModel
 
 /**
- * Jetpack Compose Navigation Host connecting all 14 Guest and Admin screens
+ * Jetpack Compose Navigation Host for the 25% milestone screens,
  * with shared MVVM ViewModels (`GuestViewModel`, `GalleryViewModel`, `AdminViewModel`).
  */
 @Composable
@@ -93,7 +86,7 @@ fun AppNavHost(
             )
         }
 
-        // Screen 3: Event Hub (Take Photo / View Gallery — strictly NO Switch Guest button)
+        // Screen 3: Event Hub (Take Photo / View Gallery)
         composable(route = Routes.EventHub.route) {
             EventHubScreen(
                 guestViewModel = guestViewModel,
@@ -101,29 +94,26 @@ fun AppNavHost(
                     navController.popBackStack()
                 },
                 onNavigateToTakePhoto = {
-                    galleryViewModel.clearStatusBanner()
                     navController.navigate(Routes.TakePhoto.route)
                 },
                 onNavigateToEventGallery = {
-                    galleryViewModel.clearStatusBanner()
                     navController.navigate(Routes.EventGallery.route)
                 }
             )
         }
 
-        // Screen 4: Take Photo & Confirmation Modal (Stays on TakePhotoScreen after upload or discard)
+        // Screen 4: Take Photo & Watermark Preview Modal
         composable(route = Routes.TakePhoto.route) {
             TakePhotoScreen(
                 guestName = guestState.lockedGuestName.ifBlank { "Guest" },
                 galleryViewModel = galleryViewModel,
                 onBack = {
-                    galleryViewModel.clearStatusBanner()
                     navController.popBackStack()
                 }
             )
         }
 
-        // Screen 5: Event Gallery (Lazy Staggered Grid + Search + Time-Based Session Filter Chips)
+        // Screen 5: Event Gallery (Lazy Staggered Grid + Search + Session Filter Chips)
         composable(route = Routes.EventGallery.route) {
             EventGalleryScreen(
                 guestViewModel = guestViewModel,
@@ -137,7 +127,7 @@ fun AppNavHost(
             )
         }
 
-        // Screen 6: Full-Screen Photo Lightbox (Download Photo + Upload Photo from Device)
+        // Screen 6: Full-Screen Photo Lightbox
         composable(
             route = Routes.FullScreenPhoto.route,
             arguments = listOf(
@@ -161,10 +151,8 @@ fun AppNavHost(
         }
 
         // ====================================================================
-        // B. ADMIN FLOW (Screens 7 - 13)
+        // B. ADMIN FLOW (Screen 7 — Login only for 25% milestone)
         // ====================================================================
-
-        // Screen 7: Admin Portal Login
         composable(route = Routes.AdminLogin.route) {
             AdminLoginScreen(
                 adminViewModel = adminViewModel,
@@ -172,104 +160,7 @@ fun AppNavHost(
                     navController.popBackStack()
                 },
                 onAuthenticatedNavigateToDashboard = {
-                    navController.navigate(Routes.AdminDashboard.route)
-                }
-            )
-        }
-
-        // Screen 8: Admin Dashboard (Create New Event vs Manage Event)
-        composable(route = Routes.AdminDashboard.route) {
-            AdminDashboardScreen(
-                adminViewModel = adminViewModel,
-                onBack = {
-                    navController.popBackStack()
-                },
-                onLogOut = {
                     navController.popBackStack(Routes.ScanQr.route, inclusive = false)
-                },
-                onNavigateToCreateEvent = {
-                    navController.navigate(Routes.CreateEvent.route)
-                },
-                onNavigateToManageEvents = {
-                    navController.navigate(Routes.ManageEvents.route)
-                }
-            )
-        }
-
-        // Screen 9A: Create New Event Form
-        composable(route = Routes.CreateEvent.route) {
-            CreateEventScreen(
-                adminViewModel = adminViewModel,
-                onBack = {
-                    navController.popBackStack()
-                },
-                onEventCreatedNavigateToQr = {
-                    navController.navigate(Routes.QrGenerated.route)
-                }
-            )
-        }
-
-        // Screen 9B: Generated Event QR Code & Download
-        composable(route = Routes.QrGenerated.route) {
-            QrGeneratedScreen(
-                adminViewModel = adminViewModel,
-                onBack = {
-                    navController.popBackStack()
-                },
-                onDoneNavigateToDashboard = {
-                    navController.popBackStack(Routes.AdminDashboard.route, inclusive = false)
-                }
-            )
-        }
-
-        // Screen 10: Manage Events List
-        composable(route = Routes.ManageEvents.route) {
-            ManageEventsScreen(
-                adminViewModel = adminViewModel,
-                onBack = {
-                    navController.popBackStack()
-                },
-                onLogOut = {
-                    navController.popBackStack(Routes.ScanQr.route, inclusive = false)
-                },
-                onEventSelected = {
-                    navController.navigate(Routes.SelectedEventHub.route)
-                }
-            )
-        }
-
-        // Screen 11: Selected Event Hub (Settings vs Gallery)
-        composable(route = Routes.SelectedEventHub.route) {
-            SelectedEventHubScreen(
-                adminViewModel = adminViewModel,
-                onBack = {
-                    navController.popBackStack()
-                },
-                onNavigateToEventSettings = {
-                    navController.navigate(Routes.AdminEventSettings.route)
-                },
-                onNavigateToAdminGallery = {
-                    navController.navigate(Routes.AdminGallery.route)
-                }
-            )
-        }
-
-        // Screen 12: Admin Event Settings (Update Event Config, Sessions & Guests)
-        composable(route = Routes.AdminEventSettings.route) {
-            AdminEventSettingsScreen(
-                adminViewModel = adminViewModel,
-                onBack = {
-                    navController.popBackStack()
-                }
-            )
-        }
-
-        // Screen 13: Admin Moderation Gallery (Delete Photo Only)
-        composable(route = Routes.AdminGallery.route) {
-            AdminGalleryScreen(
-                adminViewModel = adminViewModel,
-                onBack = {
-                    navController.popBackStack()
                 }
             )
         }

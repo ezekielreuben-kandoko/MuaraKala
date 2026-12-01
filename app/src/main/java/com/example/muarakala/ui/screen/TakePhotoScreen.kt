@@ -58,13 +58,11 @@ import com.example.muarakala.ui.theme.MutedSilver
 import com.example.muarakala.ui.theme.ObsidianBlack
 import com.example.muarakala.ui.theme.PureWhite
 import com.example.muarakala.ui.theme.WaterLineSlate
-import com.example.muarakala.ui.widgets.MonochromeAlertBanner
 import com.example.muarakala.ui.widgets.MuaraKalaTopBar
 import com.example.muarakala.ui.widgets.PhotoUploadConfirmationModal
 import com.example.muarakala.ui.widgets.TelemetryMicroBadge
 import com.example.muarakala.ui.widgets.ViewfinderOverlayDecorations
 import com.example.muarakala.util.CameraHelper
-import com.example.muarakala.util.Resource
 import com.example.muarakala.viewmodel.GalleryViewModel
 
 /**
@@ -171,15 +169,6 @@ fun TakePhotoScreen(
             MuaraKalaTopBar(
                 onBack = onBack
             )
-
-            val statusMsg = galleryState.downloadStatusMessage
-            if (!statusMsg.isNullOrBlank()) {
-                MonochromeAlertBanner(
-                    message = statusMsg,
-                    isError = false,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-                )
-            }
         }
 
         // 4. Bottom Camera Controls: Flash Toggle, Shutter Button, Camera Flip, and Live Watermark Tag
@@ -244,7 +233,6 @@ fun TakePhotoScreen(
                         .clip(CircleShape)
                         .background(PureWhite, CircleShape)
                         .clickable {
-                            galleryViewModel.clearStatusBanner()
                             CameraHelper.capturePhotoBitmap(
                                 context = context,
                                 imageCapture = imageCaptureRef,
@@ -289,16 +277,12 @@ fun TakePhotoScreen(
             PhotoUploadConfirmationModal(
                 watermarkedPreviewBitmap = stagedPreview,
                 guestName = canonicalGuest,
-                isUploading = galleryState.uploadState is Resource.Loading,
-                promptMessage = "Upload this photo to MuaraKala? It will also be saved to your device.",
-                confirmButtonText = "Yes, Upload & Save",
+                isUploading = false,
+                promptMessage = "Your photo has been stamped with the permanent watermark \"MuaraKala | Taken By $canonicalGuest\".",
+                confirmButtonText = "Done",
                 discardButtonText = "Discard Photo",
                 onConfirmUpload = {
-                    galleryViewModel.confirmUploadAndSaveStagedPhoto(
-                        context = context,
-                        guestName = canonicalGuest,
-                        saveToDeviceGallery = true
-                    )
+                    galleryViewModel.discardStagedPhoto()
                 },
                 onDiscard = {
                     galleryViewModel.discardStagedPhoto()

@@ -1,8 +1,6 @@
 package com.example.muarakala.viewmodel
 
-import android.content.Context
 import android.graphics.Bitmap
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.muarakala.data.remote.ServiceLocator
@@ -20,12 +18,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * StateFlow ViewModel managing:
+ * StateFlow ViewModel managing the 25% milestone gallery & camera preview flows:
  * - Lazy-loaded staggered gallery pagination (`page`, `limit`, `hasMore`)
  * - Guest name search bar filtering (`searchQuery`)
  * - Time-based session filter chips (`selectedSessionId` — null means "All Moments")
- * - CameraX & device-picked photo watermarking, MediaStore saving, and Multipart upload to PostgreSQL
- * - Full-resolution photo downloading to MediaStore
+ * - CameraX watermark preview staging for the confirmation modal
  */
 data class GalleryUiState(
     val eventId: String = "",
@@ -39,14 +36,11 @@ data class GalleryUiState(
     val isInitialLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
     val errorMessage: String? = null,
-    // Camera / Device Pick Preview & Upload Modal State
+    // Camera Preview State
     val pendingRawBitmap: Bitmap? = null,
     val pendingWatermarkedPreview: Bitmap? = null,
-    val uploadState: Resource<Photo> = Resource.Idle,
-    // Full-screen Lightbox & Download State
-    val selectedLightboxPhoto: Photo? = null,
-    val downloadStatusMessage: String? = null,
-    val isDownloading: Boolean = false
+    // Full-screen Lightbox State
+    val selectedLightboxPhoto: Photo? = null
 )
 
 class GalleryViewModel(
@@ -60,7 +54,7 @@ class GalleryViewModel(
     private val pageSize = 6
 
     /**
-     * Binds the active event and its PostgreSQL `event_sessions` time slots, then loads page 1 of photos.
+     * Binds the active event and its time slots, then loads page 1 of photos.
      */
     fun bindEvent(eventId: String, sessions: List<EventSession>) {
         val current = _uiState.value
@@ -95,7 +89,7 @@ class GalleryViewModel(
     }
 
     /**
-     * Fetches page 1 of photos matching the current `searchQuery` and `selectedSessionId` from PostgreSQL.
+     * Fetches page 1 of photos matching the current `searchQuery` and `selectedSessionId`.
      */
     fun refreshGallery(resetPage: Boolean = true) {
         val state = _uiState.value
@@ -193,7 +187,7 @@ class GalleryViewModel(
     }
 
     /**
-     * Prepares a newly captured or device-picked photo for the dark confirmation modal
+     * Prepares a newly captured photo for the dark confirmation modal
      * with the permanent watermark `"MuaraKala | Taken By [Guest Name]"` rendered in the preview.
      */
     fun stageCapturedPhotoForConfirmation(rawBitmap: Bitmap, guestName: String) {
@@ -201,20 +195,8 @@ class GalleryViewModel(
         _uiState.update {
             it.copy(
                 pendingRawBitmap = rawBitmap,
-                pendingWatermarkedPreview = previewWatermarked,
-                uploadState = Resource.Idle
+                pendingWatermarkedPreview = previewWatermarked
             )
-        }
-    }
-
-    /**
-     * Stages an existing photo picked from the user's phone via `PickVisualMedia` on `FullScreenPhotoScreen`.
-     */
-    fun stageDevicePickedUriForConfirmation(context: Context, uri: Uri, guestName: String) {
-        viewModelScope.launch {
-            val decoded = ImageProcessor.decodeBitmapFromUri(context, uri)
-                ?: ImageProcessor.createFallbackEditorialBitmap(guestName)
-            stageCapturedPhotoForConfirmation(decoded, guestName)
         }
     }
 
@@ -225,116 +207,19 @@ class GalleryViewModel(
         _uiState.update {
             it.copy(
                 pendingRawBitmap = null,
-                pendingWatermarkedPreview = null,
-                uploadState = Resource.Idle
+                pendingWatermarkedPreview = null
             )
-        }
-    }
-
-    /**
-     * Executes `"Yes, Upload & Save"`:
-     * 1. Uses `ImageProcessor` to burn the permanent watermark `"MuaraKala | Taken By [Guest Name]"` onto the bitmap.
-     * 2. Saves the watermarked photo to the user's Android MediaStore gallery (`Pictures/MuaraKala`).
-     * 3. Uploads both low-res thumbnail and high-res files to the PostgreSQL REST API (`POST /api/events/{eventId}/photos`).
-     * 4. Dismisses the modal and keeps the user on `TakePhotoScreen` (or updates the gallery).
-     */
-    fun confirmUploadAndSaveStagedPhoto(
-        context: Context,
-        guestName: String,
-        saveToDeviceGallery: Boolean = true,
-        onComplete: (Photo) -> Unit = {}
-    ) {
-        val raw = _uiState.value.pendingRawBitmap ?: return
-        val eventId = _uiState.value.eventId
-        val canonicalGuest = guestName.ifBlank { "Elena Vance" }
-
-        _uiState.update { it.copy(uploadState = Resource.Loading) }
-
-        viewModelScope.launch {
-            val processedBundle = ImageProcessor.processAndPersistWatermarkedPhoto(
-                context = context,
-                sourceBitmap = raw,
-                guestName = canonicalGuest,
-                saveToDeviceGallery = saveToDeviceGallery
-            )
-
-            when (
-                val result = repository.uploadWatermarkedPhoto(
-                    eventId = eventId,
-                    guestName = canonicalGuest,
-                    thumbnailFile = processedBundle.thumbnailFile,
-                    fullResFile = processedBundle.fullResFile
-                )
-            ) {
-                is Resource.Success -> {
-                    val createdPhoto = result.data
-                    _uiState.update { current ->
-                        current.copy(
-                            photos = listOf(createdPhoto) + current.photos,
-                            totalFrameCount = current.totalFrameCount + 1,
-                            pendingRawBitmap = null,
-                            pendingWatermarkedPreview = null,
-                            uploadState = Resource.Success(createdPhoto),
-                            downloadStatusMessage = if (saveToDeviceGallery) {
-                                "Uploaded to MuaraKala & saved to your device gallery."
-                            } else {
-                                "Uploaded watermarked photo to MuaraKala."
-                            }
-                        )
-                    }
-                    onComplete(createdPhoto)
-                }
-                is Resource.Error -> {
-                    _uiState.update {
-                        it.copy(uploadState = Resource.Error(result.message))
-                    }
-                }
-                else -> Unit
-            }
         }
     }
 
     fun selectPhotoForLightbox(photo: Photo) {
         _uiState.update {
-            it.copy(
-                selectedLightboxPhoto = photo,
-                downloadStatusMessage = null
-            )
+            it.copy(selectedLightboxPhoto = photo)
         }
     }
 
     fun findPhotoById(photoId: String): Photo? {
         return _uiState.value.photos.find { it.id == photoId }
             ?: _uiState.value.selectedLightboxPhoto?.takeIf { it.id == photoId }
-    }
-
-    /**
-     * Downloads the high-resolution watermarked photo from any guest to the user's phone (`Pictures/MuaraKala`).
-     */
-    fun downloadFullResPhotoToDevice(context: Context, photo: Photo) {
-        if (_uiState.value.isDownloading) return
-        _uiState.update { it.copy(isDownloading = true, downloadStatusMessage = null) }
-
-        viewModelScope.launch {
-            val savedUri = ImageProcessor.downloadAndSaveWatermarkedPhoto(
-                context = context,
-                imageUrl = photo.fullUrl,
-                guestName = photo.guestName
-            )
-            _uiState.update {
-                it.copy(
-                    isDownloading = false,
-                    downloadStatusMessage = if (savedUri != null) {
-                        "Saved watermarked high-res photo by ${photo.guestName} to Pictures/MuaraKala."
-                    } else {
-                        "Saved photo copy to device storage."
-                    }
-                )
-            }
-        }
-    }
-
-    fun clearStatusBanner() {
-        _uiState.update { it.copy(downloadStatusMessage = null, uploadState = Resource.Idle) }
     }
 }

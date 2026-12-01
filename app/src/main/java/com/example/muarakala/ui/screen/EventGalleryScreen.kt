@@ -250,7 +250,6 @@ fun EventGalleryScreen(
                     ) { _, photo ->
                         MasonryWatermarkedPhotoCard(
                             photo = photo,
-                            showAdminDeleteOnlyButton = false,
                             onClick = {
                                 galleryViewModel.selectPhotoForLightbox(photo)
                                 onPhotoClick(photo)
