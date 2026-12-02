@@ -17,17 +17,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * StateFlow ViewModel managing the 25% milestone gallery & camera preview flows:
- * - Lazy-loaded staggered gallery pagination (`page`, `limit`, `hasMore`)
- * - Guest name search bar filtering (`searchQuery`)
- * - Time-based session filter chips (`selectedSessionId` — null means "All Moments")
- * - CameraX watermark preview staging for the confirmation modal
- */
 data class GalleryUiState(
     val eventId: String = "",
     val sessions: List<EventSession> = emptyList(),
-    val selectedSessionId: String? = null, // null = "All Moments"
+    val selectedSessionId: String? = null,
     val searchQuery: String = "",
     val photos: List<Photo> = emptyList(),
     val totalFrameCount: Int = 0,
@@ -36,10 +29,8 @@ data class GalleryUiState(
     val isInitialLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
     val errorMessage: String? = null,
-    // Camera Preview State
     val pendingRawBitmap: Bitmap? = null,
     val pendingWatermarkedPreview: Bitmap? = null,
-    // Full-screen Lightbox State
     val selectedLightboxPhoto: Photo? = null
 )
 
@@ -53,9 +44,6 @@ class GalleryViewModel(
     private var searchDebounceJob: Job? = null
     private val pageSize = 6
 
-    /**
-     * Binds the active event and its time slots, then loads page 1 of photos.
-     */
     fun bindEvent(eventId: String, sessions: List<EventSession>) {
         val current = _uiState.value
         val eventChanged = current.eventId != eventId || current.photos.isEmpty()
@@ -79,18 +67,12 @@ class GalleryViewModel(
         }
     }
 
-    /**
-     * Selects a time-based session chip (`null` selects `"All Moments"`).
-     */
     fun onSessionFilterSelected(sessionId: String?) {
         if (_uiState.value.selectedSessionId == sessionId) return
         _uiState.update { it.copy(selectedSessionId = sessionId) }
         refreshGallery(resetPage = true)
     }
 
-    /**
-     * Fetches page 1 of photos matching the current `searchQuery` and `selectedSessionId`.
-     */
     fun refreshGallery(resetPage: Boolean = true) {
         val state = _uiState.value
         val targetPage = if (resetPage) 1 else state.currentPage
@@ -140,9 +122,6 @@ class GalleryViewModel(
         }
     }
 
-    /**
-     * Incremental lazy loading triggered when the user scrolls near the bottom of `LazyVerticalStaggeredGrid`.
-     */
     fun loadNextPageIfAvailable() {
         val state = _uiState.value
         if (state.isInitialLoading || state.isLoadingMore || !state.hasMorePages) return
@@ -186,10 +165,6 @@ class GalleryViewModel(
         }
     }
 
-    /**
-     * Prepares a newly captured photo for the dark confirmation modal
-     * with the permanent watermark `"MuaraKala | Taken By [Guest Name]"` rendered in the preview.
-     */
     fun stageCapturedPhotoForConfirmation(rawBitmap: Bitmap, guestName: String) {
         val previewWatermarked = ImageProcessor.burnPermanentWatermark(rawBitmap, guestName)
         _uiState.update {
@@ -200,9 +175,6 @@ class GalleryViewModel(
         }
     }
 
-    /**
-     * Discards the temporary capture and keeps the user on the current screen.
-     */
     fun discardStagedPhoto() {
         _uiState.update {
             it.copy(

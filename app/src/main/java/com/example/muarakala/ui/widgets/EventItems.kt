@@ -35,10 +35,6 @@ import com.example.muarakala.ui.theme.ObsidianBlack
 import com.example.muarakala.ui.theme.PlayfairDisplayFontFamily
 import com.example.muarakala.ui.theme.PureWhite
 
-/**
- * Large `1.dp`-bordered monochrome action card with custom water-flow & viewfinder corner accents.
- * Used on `EventHubScreen` ("Take Photo" / "View Gallery").
- */
 @Composable
 fun MonochromeHubFeatureCard(
     title: String,
@@ -119,9 +115,6 @@ fun MonochromeHubFeatureCard(
     }
 }
 
-/**
- * Time-based session filter pill chip used in `EventGalleryScreen`'s `LazyRow`.
- */
 @Composable
 fun SessionFilterChip(
     label: String,

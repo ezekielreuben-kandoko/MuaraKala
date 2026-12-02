@@ -8,9 +8,6 @@ import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
 
-/**
- * Suspend helper wrapping Retrofit calls & PostgreSQL REST API responses safely into [Resource].
- */
 suspend fun <T, R> safeApiCall(
     apiCall: suspend () -> Response<T>,
     mapper: (T) -> R
@@ -45,7 +42,6 @@ private fun parsePostgresApiError(rawJson: String?, code: Int, fallback: String?
             if (json.has("message")) return json.getString("message")
             if (json.has("error")) return json.getString("error")
         } catch (_: Exception) {
-            // Ignore JSON parse fallback
         }
     }
     return when (code) {

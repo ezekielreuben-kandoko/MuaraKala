@@ -54,17 +54,6 @@ import com.example.muarakala.ui.widgets.TelemetryMicroBadge
 import com.example.muarakala.viewmodel.GalleryViewModel
 import com.example.muarakala.viewmodel.GuestViewModel
 
-/**
- * Screen 5: Event Gallery (`EventGalleryScreen.kt`)
- * - Top-left uniform borderless `← Back`, centered `"MuaraKala"`, frame counter (`EXP`), and Search Bar (`"Search by guest name..."`).
- * - Time-Based Session Filter Chips (`LazyRow`): Directly below the search bar:
- *   `"All Moments"` (solid white when active) plus dynamic session chips from PostgreSQL
- *   (e.g., `"Pemberkatan • 10:00–12:00"`, `"Resepsi • 12:00–16:00"`).
- * - Lazy-Loaded Grid (`LazyVerticalStaggeredGrid`): 2-column masonry grid loading low-resolution
- *   thumbnails (`thumbUrl`) incrementally as the user scrolls down.
- * - Every photo displays the permanent bottom watermark `MuaraKala | Taken By [Username]` on a subtle dark bottom gradient.
- * - STRICTLY NO delete icons or trash buttons, and NO visible scrollbars.
- */
 @Composable
 fun EventGalleryScreen(
     guestViewModel: GuestViewModel,
@@ -89,7 +78,6 @@ fun EventGalleryScreen(
 
     val staggeredGridState = rememberLazyStaggeredGridState()
 
-    // Trigger incremental pagination when user scrolls near the bottom of the staggered grid
     val shouldLoadMore by remember {
         derivedStateOf {
             val layoutInfo = staggeredGridState.layoutInfo
@@ -120,7 +108,6 @@ fun EventGalleryScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            // Top bar: Uniform borderless ← Back, centered "MuaraKala"
             MuaraKalaTopBar(
                 onBack = onBack,
                 centerTitle = {
@@ -134,7 +121,6 @@ fun EventGalleryScreen(
                 }
             )
 
-            // Search Bar ("Search by guest name...")
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -170,7 +156,6 @@ fun EventGalleryScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Time-Based Session Filter Chips (LazyRow — no scrollbar)
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 20.dp),
@@ -198,7 +183,6 @@ fun EventGalleryScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // 2-Column Lazy-Loaded Staggered Grid (Strictly NO scrollbars, NO delete buttons)
             if (galleryState.isInitialLoading && galleryState.photos.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),

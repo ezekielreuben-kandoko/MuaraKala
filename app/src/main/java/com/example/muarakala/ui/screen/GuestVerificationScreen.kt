@@ -46,13 +46,6 @@ import com.example.muarakala.ui.widgets.drawCardWaterAndLensCornerAccents
 import com.example.muarakala.util.Resource
 import com.example.muarakala.viewmodel.GuestViewModel
 
-/**
- * Screen 2: Guest Verification (`GuestVerificationScreen.kt`)
- * - Top-left uniform borderless `← Back`. Header `"Verify Your Invitation"`.
- * - Input field for `"FULL NAME / USERNAME"`. Calls repository to verify if the entered name
- *   exists in the PostgreSQL `guests` table for that event. Displays inline error if unmatched.
- *   Once verified, saves `guestName` in `GuestViewModel` and locks the session.
- */
 @Composable
 fun GuestVerificationScreen(
     guestViewModel: GuestViewModel,
@@ -110,7 +103,6 @@ fun GuestVerificationScreen(
 
                     Spacer(modifier = Modifier.height(26.dp))
 
-                    // Verification card container (strictly no registered guest list autofill chips)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()

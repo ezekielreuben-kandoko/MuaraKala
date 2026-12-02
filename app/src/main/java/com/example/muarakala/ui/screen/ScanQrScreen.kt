@@ -59,15 +59,6 @@ import com.example.muarakala.util.CameraHelper
 import com.example.muarakala.util.Resource
 import com.example.muarakala.viewmodel.GuestViewModel
 
-/**
- * Screen 1: Homepage / QR Scanner (`ScanQrScreen.kt`)
- * - Top: STRICTLY NO back button. Top-right `35MM • F/1.4` monospace label. Centered MuaraKala logo + event subtitle.
- * - Center: Square QR viewfinder frame with crisp white corner brackets, center `+` crosshair,
- *   surrounded by sweeping river-flow lines and faint concentric lens rings.
- *   Tapping "Scan Event" activates CameraX + ML Kit Barcode Scanning to read the event QR code inside the frame.
- * - Bottom: Instruction "Align event QR code within the frame", solid white pill button "Scan Event",
- *   and underlined link "Organizing an event? Admin Portal" leading to `AdminLoginScreen`.
- */
 @Composable
 fun ScanQrScreen(
     guestViewModel: GuestViewModel,
@@ -113,7 +104,6 @@ fun ScanQrScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top Section: STRICTLY NO Back Button; Centered Logo & Subtitle
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -125,7 +115,6 @@ fun ScanQrScreen(
                 )
             }
 
-            // Center Section: Square QR Viewfinder Frame with corner brackets, '+' crosshair, river lines & lens rings
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -162,7 +151,6 @@ fun ScanQrScreen(
                         )
                     }
 
-                    // Viewfinder overlay with crisp white corner brackets, center '+' crosshair, river lines & concentric lens rings
                     ViewfinderOverlayDecorations(
                         modifier = Modifier
                             .fillMaxSize()
@@ -170,7 +158,6 @@ fun ScanQrScreen(
                         showRiverAndRings = true
                     )
 
-                    // Bottom-left telemetry inside viewfinder frame
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -185,7 +172,6 @@ fun ScanQrScreen(
                         )
                     }
 
-                    // Top-right token badge inside viewfinder
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -211,7 +197,6 @@ fun ScanQrScreen(
                 }
             }
 
-            // Bottom Section: Instruction, "Scan Event" Solid White Pill Button, and Admin Portal Link
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -239,7 +224,6 @@ fun ScanQrScreen(
                                 permissionLauncher.launch(Manifest.permission.CAMERA)
                             }
                         } else {
-                            // If a QR code is scanned or user taps Scan Event while camera is active, verify against PostgreSQL events
                             val targetQr = uiState.activeEvent?.qrCodeData.orEmpty()
                             guestViewModel.onQrTokenScanned(targetQr) {
                                 onEventScannedNavigateToVerification()

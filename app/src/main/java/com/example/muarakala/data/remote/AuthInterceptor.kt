@@ -3,9 +3,6 @@ package com.example.muarakala.data.remote
 import okhttp3.Interceptor
 import okhttp3.Response
 
-/**
- * OkHttp Interceptor attaching the authenticated Admin Bearer token and standard PostgreSQL REST API headers.
- */
 class AuthInterceptor(
     private val tokenProvider: () -> String?
 ) : Interceptor {

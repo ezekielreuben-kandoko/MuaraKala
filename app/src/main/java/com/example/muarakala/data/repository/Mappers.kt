@@ -12,10 +12,6 @@ import com.example.muarakala.model.Guest
 import com.example.muarakala.model.Photo
 import java.util.UUID
 
-/**
- * Extension functions mapping PostgreSQL REST API DTOs <-> Domain Models.
- */
-
 fun AdminLoginResponseDto.toDomain(): Admin = Admin(
     id = id,
     email = email,

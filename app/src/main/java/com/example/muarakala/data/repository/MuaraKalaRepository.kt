@@ -10,16 +10,10 @@ import com.example.muarakala.model.Photo
 import com.example.muarakala.util.Resource
 import com.example.muarakala.util.safeApiCall
 
-/**
- * Single Source of Truth repository wrapping the 25% milestone REST API calls via [safeApiCall].
- */
 class MuaraKalaRepository(
     private val api: MuaraKalaApi
 ) {
 
-    /**
-     * Paginated gallery result bundle for incremental lazy loading in `EventGalleryScreen`.
-     */
     data class PaginatedPhotos(
         val photos: List<Photo>,
         val page: Int,

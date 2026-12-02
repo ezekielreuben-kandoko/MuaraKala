@@ -21,19 +21,11 @@ import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * CameraX & ML Kit Barcode Scanning helper utilities for:
- * 1. `ScanQrScreen`: Live QR code scanning inside the square viewfinder frame.
- * 2. `TakePhotoScreen`: Live 28mm camera preview, flash mode, front/back lens switching, and high-res photo capture.
- */
 object CameraHelper {
 
     private const val CAMERA_UNAVAILABLE_MESSAGE = "Camera hardware unavailable on this device."
     private const val RAW_CAPTURE_FILE_PREFIX = "capture_raw_"
 
-    /**
-     * Binds CameraX [Preview] + ML Kit [ImageAnalysis] QR Barcode Scanner to the given [PreviewView].
-     */
     @SuppressLint("UnsafeOptInUsageError")
     fun bindQrScannerCamera(
         context: Context,
@@ -100,9 +92,6 @@ object CameraHelper {
         }, mainExecutor)
     }
 
-    /**
-     * Binds CameraX [Preview] and [ImageCapture] for `TakePhotoScreen`.
-     */
     fun bindPhotoCaptureCamera(
         context: Context,
         lifecycleOwner: LifecycleOwner,
@@ -146,12 +135,6 @@ object CameraHelper {
         }, mainExecutor)
     }
 
-    /**
-     * Captures a high-resolution photo to a temporary cache file, decodes it with EXIF rotation,
-     * and invokes [onPhotoCaptured] with the raw Bitmap (ready for watermarking in `TakePhotoScreen`).
-     * If running on an emulator without an active camera feed, gracefully generates a darkroom frame
-     * so the confirmation modal & upload flow can always be tested end-to-end.
-     */
     fun capturePhotoBitmap(
         context: Context,
         imageCapture: ImageCapture?,

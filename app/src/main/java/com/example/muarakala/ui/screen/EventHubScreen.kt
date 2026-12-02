@@ -39,15 +39,6 @@ import com.example.muarakala.ui.widgets.MuaraKalaTopBar
 import com.example.muarakala.ui.widgets.TelemetryMicroBadge
 import com.example.muarakala.viewmodel.GuestViewModel
 
-/**
- * Screen 3: Event Hub (`EventHubScreen.kt`)
- * - Top-left uniform borderless `← Back`.
- * - Strictly NO "Switch Guest" button (session is locked).
- * - Displays `"Welcome, [Guest Name]"`, `+ GUEST PASS • ACTIVE` tag, and two large `1.dp`-bordered
- *   monochrome cards with water-flow & viewfinder corner accents:
- *   1. `"Take Photo"` (`VIEWFINDER 28MM`)
- *   2. `"View Gallery"` (`CONTACT SHEET`)
- */
 @Composable
 fun EventHubScreen(
     guestViewModel: GuestViewModel,
@@ -70,7 +61,6 @@ fun EventHubScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            // Top bar with uniform borderless ← Back button
             MuaraKalaTopBar(
                 onBack = onBack
             )
@@ -113,7 +103,6 @@ fun EventHubScreen(
 
                     Spacer(modifier = Modifier.height(28.dp))
 
-                    // Card 1: "Take Photo" (VIEWFINDER 28MM)
                     MonochromeHubFeatureCard(
                         title = "Take Photo",
                         subtitle = "Launch the 28mm live viewfinder, preview with your permanent watermark, and upload directly to the estuary archive.",
@@ -124,7 +113,6 @@ fun EventHubScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Card 2: "View Gallery" (CONTACT SHEET)
                     MonochromeHubFeatureCard(
                         title = "View Gallery",
                         subtitle = "Explore the shared lazy-loaded contact sheet, filter by event timeline sessions, and download full-resolution frames.",

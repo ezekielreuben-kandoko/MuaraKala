@@ -22,10 +22,6 @@ import com.example.muarakala.viewmodel.AdminViewModel
 import com.example.muarakala.viewmodel.GalleryViewModel
 import com.example.muarakala.viewmodel.GuestViewModel
 
-/**
- * Jetpack Compose Navigation Host for the 25% milestone screens,
- * with shared MVVM ViewModels (`GuestViewModel`, `GalleryViewModel`, `AdminViewModel`).
- */
 @Composable
 fun AppNavHost(
     modifier: Modifier = Modifier,
@@ -41,11 +37,6 @@ fun AppNavHost(
         startDestination = Routes.ScanQr.route,
         modifier = modifier
     ) {
-        // ====================================================================
-        // A. GUEST FLOW (Screens 1 - 6)
-        // ====================================================================
-
-        // Screen 1: Homepage / QR Scanner (Root screen — zero back button)
         composable(route = Routes.ScanQr.route) {
             ScanQrScreen(
                 guestViewModel = guestViewModel,
@@ -65,7 +56,6 @@ fun AppNavHost(
             )
         }
 
-        // Screen 2: Guest Verification
         composable(route = Routes.GuestVerification.route) {
             GuestVerificationScreen(
                 guestViewModel = guestViewModel,
@@ -86,7 +76,6 @@ fun AppNavHost(
             )
         }
 
-        // Screen 3: Event Hub (Take Photo / View Gallery)
         composable(route = Routes.EventHub.route) {
             EventHubScreen(
                 guestViewModel = guestViewModel,
@@ -102,7 +91,6 @@ fun AppNavHost(
             )
         }
 
-        // Screen 4: Take Photo & Watermark Preview Modal
         composable(route = Routes.TakePhoto.route) {
             TakePhotoScreen(
                 guestName = guestState.lockedGuestName.ifBlank { "Guest" },
@@ -113,7 +101,6 @@ fun AppNavHost(
             )
         }
 
-        // Screen 5: Event Gallery (Lazy Staggered Grid + Search + Session Filter Chips)
         composable(route = Routes.EventGallery.route) {
             EventGalleryScreen(
                 guestViewModel = guestViewModel,
@@ -127,7 +114,6 @@ fun AppNavHost(
             )
         }
 
-        // Screen 6: Full-Screen Photo Lightbox
         composable(
             route = Routes.FullScreenPhoto.route,
             arguments = listOf(
@@ -150,9 +136,6 @@ fun AppNavHost(
             )
         }
 
-        // ====================================================================
-        // B. ADMIN FLOW (Screen 7 — Login only for 25% milestone)
-        // ====================================================================
         composable(route = Routes.AdminLogin.route) {
             AdminLoginScreen(
                 adminViewModel = adminViewModel,

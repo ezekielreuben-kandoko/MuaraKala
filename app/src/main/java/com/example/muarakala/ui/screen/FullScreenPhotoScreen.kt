@@ -37,13 +37,6 @@ import com.example.muarakala.ui.widgets.MuaraKalaTopBar
 import com.example.muarakala.ui.widgets.PermanentBottomWatermarkOverlay
 import com.example.muarakala.viewmodel.GalleryViewModel
 
-/**
- * Screen 6: Full-Screen Photo View / Lightbox (`FullScreenPhotoScreen.kt`)
- * - Top-left uniform borderless `← Back`; top-right `"Captured by [Username]"`.
- * - Loads the full original high-resolution image (`fullUrl`) with the permanent bottom watermark
- *   `MuaraKala | Taken By [Username]`.
- * - STRICTLY NO delete button.
- */
 @Composable
 fun FullScreenPhotoScreen(
     photoId: String,
@@ -81,7 +74,6 @@ fun FullScreenPhotoScreen(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top bar: Uniform borderless ← Back on left; "Captured by [Username]" on right
             MuaraKalaTopBar(
                 onBack = onBack,
                 rightAction = {
@@ -94,7 +86,6 @@ fun FullScreenPhotoScreen(
                 }
             )
 
-            // Center High-Resolution Watermarked Photo Frame
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -122,7 +113,6 @@ fun FullScreenPhotoScreen(
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    // Top-left exposure timestamp badge inside frame
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopStart)
@@ -140,7 +130,6 @@ fun FullScreenPhotoScreen(
                         )
                     }
 
-                    // Permanent bottom watermark: "MuaraKala | Taken By [Username]"
                     PermanentBottomWatermarkOverlay(
                         guestName = activePhoto.guestName,
                         compact = false,

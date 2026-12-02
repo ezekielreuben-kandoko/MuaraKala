@@ -55,13 +55,6 @@ import com.example.muarakala.ui.widgets.drawCardWaterAndLensCornerAccents
 import com.example.muarakala.util.Resource
 import com.example.muarakala.viewmodel.AdminViewModel
 
-/**
- * Screen 7: Admin Login (`AdminLoginScreen.kt`)
- * - Top-left uniform borderless `← Back`.
- * - `RESTRICTED ACCESS • ADMIN` badge.
- * - Email/ID & Password inputs (with visibility toggle).
- * - `"Sign In as Admin"` authenticating against PostgreSQL `admins` table (`POST /api/admin/login`).
- */
 @Composable
 fun AdminLoginScreen(
     adminViewModel: AdminViewModel,

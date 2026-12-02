@@ -12,11 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * StateFlow ViewModel managing the Admin authentication flow (25% milestone):
- * - Admin login against the `admins` table (`POST /api/admin/login`)
- * - Logout clearing the admin bearer token
- */
 data class AdminUiState(
     val authenticatedAdmin: Admin? = null,
     val loginEmail: String = "",

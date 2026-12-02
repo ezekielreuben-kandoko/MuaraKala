@@ -11,9 +11,6 @@ import com.example.muarakala.navigation.AppNavHost
 import com.example.muarakala.ui.theme.MuaraKalaTheme
 import com.example.muarakala.ui.theme.ObsidianBlack
 
-/**
- * Edge-to-edge entry activity hosting [MuaraKalaTheme] and [AppNavHost].
- */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

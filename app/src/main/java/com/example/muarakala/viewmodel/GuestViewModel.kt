@@ -12,12 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * StateFlow ViewModel managing Guest flows:
- * - QR scan resolution against PostgreSQL `events` table
- * - Invitation guest verification against PostgreSQL `guests` table
- * - Locked guest session (`lockedGuestName` & `isSessionLocked = true`)
- */
 data class GuestUiState(
     val activeEvent: Event? = null,
     val qrScanState: Resource<Event> = Resource.Idle,
@@ -34,9 +28,6 @@ class GuestViewModel(
     private val _uiState = MutableStateFlow(GuestUiState())
     val uiState: StateFlow<GuestUiState> = _uiState.asStateFlow()
 
-    /**
-     * Resolves a scanned QR Code token against PostgreSQL `GET /api/events/{qrToken}`.
-     */
     fun onQrTokenScanned(qrToken: String, onSuccessNavigate: (Event) -> Unit) {
         val tokenToLookup = qrToken.trim().ifBlank { "ACTIVE" }
         _uiState.update { it.copy(qrScanState = Resource.Loading) }
@@ -73,11 +64,6 @@ class GuestViewModel(
         }
     }
 
-    /**
-     * Calls `POST /api/events/{eventId}/verify-guest` to validate if the entered name exists
-     * in the PostgreSQL `guests` table for the active event.
-     * Once verified, locks the guest session (`isSessionLocked = true`).
-     */
     fun verifyInvitationAndLockSession(onVerifiedNavigate: () -> Unit) {
         val currentState = _uiState.value
         val eventId = currentState.activeEvent?.id.orEmpty()

@@ -33,15 +33,6 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-/**
- * Singleton Dependency Provider for Retrofit, OkHttp, AuthInterceptor, MuaraKalaApi,
- * and MuaraKalaRepository.
- *
- * Includes a PostgreSQL Backend Bridge Interceptor:
- * - Attempts to connect to the configured PostgreSQL REST API server (`BASE_URL`).
- * - Starts with completely clean/empty `events`, `event_sessions`, `guests`, and `photos` tables
- *   (no pre-seeded dummy events or dummy photos).
- */
 object ServiceLocator {
 
     private const val BASE_URL = "https://api.muarakala.postgresql.local/"
@@ -94,9 +85,6 @@ object ServiceLocator {
         MuaraKalaRepository(api)
     }
 
-    /**
-     * Local file cache helper so uploaded multipart photos render immediately in Coil.
-     */
     private val localUploadedFileMap = mutableMapOf<String, String>()
 
     fun registerUploadedLocalUri(photoId: String, localPath: String) {
@@ -106,20 +94,12 @@ object ServiceLocator {
     }
 }
 
-/**
- * Embedded relational PostgreSQL schema engine that intercepts OkHttp requests
- * whenever the remote host is unreachable, executing exact SQL-equivalent relational operations
- * across `admins`, `events`, `event_sessions`, `guests`, and `photos`.
- *
- * All event, session, guest, and photo tables start completely empty (no dummy data).
- */
 private class PostgresRelationalFallbackInterceptor(
     private val gson: Gson
 ) : Interceptor {
 
     private val lock = Any()
 
-    // Table 1: admins (id UUID PK, email VARCHAR UNIQUE, password_hash VARCHAR, created_at TIMESTAMP)
     private data class AdminRow(
         val id: String,
         val email: String,
@@ -142,16 +122,12 @@ private class PostgresRelationalFallbackInterceptor(
         )
     )
 
-    // Table 2: events (starts completely empty)
     private val eventsTable = mutableListOf<EventDto>()
 
-    // Table 3: event_sessions (starts completely empty)
     private val eventSessionsTable = mutableListOf<EventSessionDto>()
 
-    // Table 4: guests (starts completely empty)
     private val guestsTable = mutableListOf<GuestDto>()
 
-    // Table 5: photos (starts completely empty)
     private val photosTable = mutableListOf<PhotoDto>()
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -160,7 +136,6 @@ private class PostgresRelationalFallbackInterceptor(
             try {
                 return chain.proceed(request)
             } catch (_: IOException) {
-                // Fallback to embedded PostgreSQL engine
             }
         }
         return synchronized(lock) {
@@ -172,7 +147,6 @@ private class PostgresRelationalFallbackInterceptor(
         val pathSegments = request.url.pathSegments.filter { it.isNotBlank() }
         val method = request.method.uppercase(Locale.ROOT)
 
-        // 1. POST /api/admin/login
         if (method == "POST" && pathSegments == listOf("api", "admin", "login")) {
             val bodyStr = readBodyAsString(request)
             val loginReq = gson.fromJson(bodyStr, AdminLoginRequestDto::class.java)
@@ -214,13 +188,11 @@ private class PostgresRelationalFallbackInterceptor(
             }
         }
 
-        // 2. GET /api/events
         if (method == "GET" && pathSegments == listOf("api", "events")) {
             val enriched = eventsTable.map { enrichEventRow(it) }
             return jsonResponse(request, 200, enriched)
         }
 
-        // 3. POST /api/events
         if (method == "POST" && pathSegments == listOf("api", "events")) {
             val bodyStr = readBodyAsString(request)
             val req = gson.fromJson(bodyStr, UpsertEventRequestDto::class.java)
@@ -269,7 +241,6 @@ private class PostgresRelationalFallbackInterceptor(
             return jsonResponse(request, 201, enrichEventRow(createdEvent))
         }
 
-        // 4. GET /api/events/{qrToken}
         if (method == "GET" && pathSegments.size == 3 && pathSegments[0] == "api" && pathSegments[1] == "events") {
             val tokenOrId = pathSegments[2]
             val found = eventsTable.find {
@@ -289,7 +260,6 @@ private class PostgresRelationalFallbackInterceptor(
             }
         }
 
-        // 5. PUT /api/events/{eventId}
         if (method == "PUT" && pathSegments.size == 3 && pathSegments[0] == "api" && pathSegments[1] == "events") {
             val eventId = pathSegments[2]
             val existingIndex = eventsTable.indexOfFirst { it.id == eventId }
@@ -333,7 +303,6 @@ private class PostgresRelationalFallbackInterceptor(
             return jsonResponse(request, 200, enrichEventRow(updatedEvent))
         }
 
-        // 6. POST /api/events/{eventId}/verify-guest
         if (method == "POST" && pathSegments.size == 4 && pathSegments[0] == "api" && pathSegments[1] == "events" && pathSegments[3] == "verify-guest") {
             val eventId = pathSegments[2]
             val bodyStr = readBodyAsString(request)
@@ -367,7 +336,6 @@ private class PostgresRelationalFallbackInterceptor(
             }
         }
 
-        // 7. GET /api/events/{eventId}/photos?guestName=&sessionId=&page=&limit=
         if (method == "GET" && pathSegments.size == 4 && pathSegments[0] == "api" && pathSegments[1] == "events" && pathSegments[3] == "photos") {
             val eventId = pathSegments[2]
             val guestNameQuery = request.url.queryParameter("guestName")?.trim().orEmpty()
@@ -400,7 +368,6 @@ private class PostgresRelationalFallbackInterceptor(
             )
         }
 
-        // 8. POST /api/events/{eventId}/photos (Multipart upload)
         if (method == "POST" && pathSegments.size == 4 && pathSegments[0] == "api" && pathSegments[1] == "events" && pathSegments[3] == "photos") {
             val eventId = pathSegments[2]
             var uploadedByGuest = "Guest"
@@ -451,7 +418,6 @@ private class PostgresRelationalFallbackInterceptor(
             return jsonResponse(request, 201, createdPhoto)
         }
 
-        // 9. DELETE /api/admin/photos/{photoId}
         if (method == "DELETE" && pathSegments.size == 4 && pathSegments[0] == "api" && pathSegments[1] == "admin" && pathSegments[2] == "photos") {
             val photoId = pathSegments[3]
             val removed = photosTable.removeAll { it.id == photoId }

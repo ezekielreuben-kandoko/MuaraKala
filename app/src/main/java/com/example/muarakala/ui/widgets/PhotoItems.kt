@@ -43,10 +43,6 @@ import com.example.muarakala.ui.theme.PlayfairDisplayFontFamily
 import com.example.muarakala.ui.theme.PureWhite
 import com.example.muarakala.ui.theme.ScrimOverlay
 
-/**
- * Permanent Bottom Watermark Banner (`"MuaraKala | Taken By [Username]"`)
- * overlaid on a subtle dark bottom gradient across all gallery thumbnails, lightboxes, and previews.
- */
 @Composable
 fun PermanentBottomWatermarkOverlay(
     guestName: String,
@@ -91,9 +87,6 @@ fun PermanentBottomWatermarkOverlay(
     }
 }
 
-/**
- * Masonry Staggered Grid Photo Card used in `EventGalleryScreen` (Guest Gallery: strictly NO delete button).
- */
 @Composable
 fun MasonryWatermarkedPhotoCard(
     photo: Photo,
@@ -102,7 +95,6 @@ fun MasonryWatermarkedPhotoCard(
 ) {
     val shape = RoundedCornerShape(10.dp)
     val safeAspect = photo.aspectRatio.coerceIn(0.65f, 1.15f)
-    // Subtle editorial monochrome contrast filter for remote stock photos
     val monochromeMatrix = ColorMatrix().apply { setToSaturation(0.18f) }
 
     Box(
@@ -126,7 +118,6 @@ fun MasonryWatermarkedPhotoCard(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Permanent bottom watermark: "MuaraKala | Taken By [Username]"
         PermanentBottomWatermarkOverlay(
             guestName = photo.guestName,
             compact = true,
@@ -135,11 +126,6 @@ fun MasonryWatermarkedPhotoCard(
     }
 }
 
-/**
- * Dark Overlay Upload Confirmation Modal shown immediately after taking a photo:
- * Shows the captured photo preview with the bottom watermark `MuaraKala | Taken By [Guest Name]`
- * already rendered.
- */
 @Composable
 fun PhotoUploadConfirmationModal(
     watermarkedPreviewBitmap: Bitmap,
@@ -171,7 +157,6 @@ fun PhotoUploadConfirmationModal(
                     .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Preview of captured photo with permanent bottom watermark already burned
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

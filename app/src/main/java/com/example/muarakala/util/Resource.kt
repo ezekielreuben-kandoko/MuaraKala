@@ -1,8 +1,5 @@
 package com.example.muarakala.util
 
-/**
- * Sealed class encapsulating asynchronous API and database operation states.
- */
 sealed class Resource<out T> {
     data object Idle : Resource<Nothing>()
     data object Loading : Resource<Nothing>()

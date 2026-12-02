@@ -49,12 +49,6 @@ import com.example.muarakala.ui.theme.MutedSilver
 import com.example.muarakala.ui.theme.ObsidianBlack
 import com.example.muarakala.ui.theme.PureWhite
 
-/**
- * STRICT GLOBAL NAVIGATION RULE:
- * Uniform Borderless `← Back` Button used across every screen except Homepage (`ScanQrScreen.kt`).
- * Uses `Icons.AutoMirrored.Filled.ArrowBack` + `"Back"` text (`14.sp` Inter Medium in `MutedSilver`),
- * with NO pill outline, NO circular border, and NO background fill.
- */
 @Composable
 fun UniformBorderlessBackButton(
     onBack: () -> Unit,
@@ -88,10 +82,6 @@ fun UniformBorderlessBackButton(
     }
 }
 
-/**
- * Top navigation header bar combining the uniform borderless `← Back` button on the top-left,
- * an optional centered brand or section title, and an optional top-right telemetry label or action.
- */
 @Composable
 fun MuaraKalaTopBar(
     onBack: () -> Unit,
@@ -121,9 +111,6 @@ fun MuaraKalaTopBar(
     }
 }
 
-/**
- * Camera telemetry monospace micro-label (e.g., `35MM • F/1.4`, `EXP 01`, `GUEST PASS • ACTIVE`).
- */
 @Composable
 fun TelemetryMicroBadge(
     text: String,
@@ -151,9 +138,6 @@ fun TelemetryMicroBadge(
     }
 }
 
-/**
- * Primary Solid White Pill Button (`PureWhite` fill with `ObsidianBlack` text).
- */
 @Composable
 fun SolidWhitePillButton(
     text: String,
@@ -205,9 +189,6 @@ fun SolidWhitePillButton(
     }
 }
 
-/**
- * Secondary `1.dp` White/Silver Outline Pill Button.
- */
 @Composable
 fun OutlineMonochromePillButton(
     text: String,
@@ -252,9 +233,6 @@ fun OutlineMonochromePillButton(
     }
 }
 
-/**
- * Standardized Monochrome Input TextField with `JetBrains Mono` micro-label header.
- */
 @Composable
 fun MuaraKalaTextField(
     value: String,
@@ -316,9 +294,6 @@ fun MuaraKalaTextField(
     }
 }
 
-/**
- * Inline status / error notification banner in high-contrast monochrome style.
- */
 @Composable
 fun MonochromeAlertBanner(
     message: String,
