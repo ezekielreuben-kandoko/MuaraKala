@@ -28,6 +28,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 object CameraHelper {
 
+    private const val CAMERA_UNAVAILABLE_MESSAGE = "Camera hardware unavailable on this device."
+    private const val RAW_CAPTURE_FILE_PREFIX = "capture_raw_"
+
     /**
      * Binds CameraX [Preview] + ML Kit [ImageAnalysis] QR Barcode Scanner to the given [PreviewView].
      */
@@ -115,6 +118,7 @@ object CameraHelper {
         cameraProviderFuture.addListener({
             try {
                 val cameraProvider = cameraProviderFuture.get()
+
                 val preview = Preview.Builder().build().also {
                     it.surfaceProvider = previewView.surfaceProvider
                 }
@@ -137,7 +141,7 @@ object CameraHelper {
                 )
                 onImageCaptureReady(imageCapture)
             } catch (e: Exception) {
-                onError(e.localizedMessage ?: "Camera hardware unavailable on this device.")
+                onError(e.localizedMessage ?: CAMERA_UNAVAILABLE_MESSAGE)
             }
         }, mainExecutor)
     }
@@ -156,12 +160,16 @@ object CameraHelper {
         onError: (String) -> Unit = {}
     ) {
         val mainExecutor = ContextCompat.getMainExecutor(context)
+
         if (imageCapture == null) {
             onPhotoCaptured(ImageProcessor.createFallbackEditorialBitmap(guestName))
             return
         }
 
-        val tempFile = File(context.cacheDir, "capture_raw_${System.currentTimeMillis()}.jpg")
+        val tempFile = File(
+            context.cacheDir,
+            RAW_CAPTURE_FILE_PREFIX + System.currentTimeMillis() + ".jpg"
+        )
         val outputOptions = ImageCapture.OutputFileOptions.Builder(tempFile).build()
 
         imageCapture.takePicture(
@@ -170,17 +178,11 @@ object CameraHelper {
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
                     val bitmap = ImageProcessor.decodeBitmapWithExif(tempFile)
-                    if (bitmap != null) {
-                        onPhotoCaptured(bitmap)
-                    } else {
-                        onPhotoCaptured(ImageProcessor.createFallbackEditorialBitmap(guestName))
-                    }
+                    onPhotoCaptured(bitmap ?: ImageProcessor.createFallbackEditorialBitmap(guestName))
                 }
 
                 override fun onError(exception: ImageCaptureException) {
-                    // Provide seamless fallback bitmap if emulator camera sensor fails
-                    val fallback = ImageProcessor.createFallbackEditorialBitmap(guestName)
-                    onPhotoCaptured(fallback)
+                    onPhotoCaptured(ImageProcessor.createFallbackEditorialBitmap(guestName))
                 }
             }
         )

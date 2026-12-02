@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cameraswitch
 import androidx.compose.material.icons.outlined.FlashAuto
@@ -45,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -54,31 +54,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.muarakala.ui.theme.BorderStrokeGray
 import com.example.muarakala.ui.theme.CharcoalGray
 import com.example.muarakala.ui.theme.JetBrainsMonoFontFamily
+import com.example.muarakala.ui.theme.MuaraKalaTheme
 import com.example.muarakala.ui.theme.MutedSilver
 import com.example.muarakala.ui.theme.ObsidianBlack
 import com.example.muarakala.ui.theme.PureWhite
-import com.example.muarakala.ui.theme.WaterLineSlate
 import com.example.muarakala.ui.widgets.MuaraKalaTopBar
 import com.example.muarakala.ui.widgets.PhotoUploadConfirmationModal
-import com.example.muarakala.ui.widgets.TelemetryMicroBadge
 import com.example.muarakala.ui.widgets.ViewfinderOverlayDecorations
 import com.example.muarakala.util.CameraHelper
 import com.example.muarakala.viewmodel.GalleryViewModel
 
-/**
- * Screen 4: Take Photo & Confirmation Modal (`TakePhotoScreen.kt`)
- * - Full-screen CameraX live preview with rule-of-thirds grid, center `+` crosshair, `28mm` tag,
- *   flash toggle, camera flip, and shutter button.
- * - Exiting is ONLY possible via top-left uniform borderless `← Back`.
- * - Immediately after taking a photo, displays a dark overlay modal showing the captured photo preview
- *   with the bottom watermark `MuaraKala | Taken By [Guest Name]` already rendered, asking:
- *   `"Upload this photo to MuaraKala? It will also be saved to your device."`
- * - `"Yes, Upload & Save"`: Uses `ImageProcessor.kt` to burn the permanent watermark
- *   `"MuaraKala | Taken By [Guest Name]"` onto the bottom of the bitmap, saves it to the user's Android
- *   MediaStore gallery, uploads both thumbnail and full-res files to the PostgreSQL backend API,
- *   dismisses the modal, and keeps the user on `TakePhotoScreen`.
- * - `"Discard Photo"`: Discards the temporary capture and keeps the user on `TakePhotoScreen`.
- */
+private const val DEFAULT_GUEST_NAME = "Elena Vance"
+
 @Composable
 fun TakePhotoScreen(
     guestName: String,
@@ -88,7 +75,8 @@ fun TakePhotoScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val galleryState by galleryViewModel.uiState.collectAsStateWithLifecycle()
-    val canonicalGuest = guestName.ifBlank { "Elena Vance" }
+
+    val canonicalGuest = guestName.ifBlank { DEFAULT_GUEST_NAME }
 
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -98,13 +86,11 @@ fun TakePhotoScreen(
             ) == PackageManager.PERMISSION_GRANTED
         )
     }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasCameraPermission = granted
     }
-
     LaunchedEffect(Unit) {
         if (!hasCameraPermission) {
             permissionLauncher.launch(Manifest.permission.CAMERA)
@@ -116,14 +102,13 @@ fun TakePhotoScreen(
     var imageCaptureRef by remember { mutableStateOf<ImageCapture?>(null) }
     var previewViewRef by remember { mutableStateOf<PreviewView?>(null) }
 
-    // Rebind CameraX whenever lensFacing or flashMode changes
     LaunchedEffect(hasCameraPermission, lensFacing, flashMode, previewViewRef) {
-        val pv = previewViewRef
-        if (hasCameraPermission && pv != null) {
+        val previewView = previewViewRef
+        if (hasCameraPermission && previewView != null) {
             CameraHelper.bindPhotoCaptureCamera(
                 context = context,
                 lifecycleOwner = lifecycleOwner,
-                previewView = pv,
+                previewView = previewView,
                 lensFacing = lensFacing,
                 flashMode = flashMode,
                 onImageCaptureReady = { capture ->
@@ -138,7 +123,6 @@ fun TakePhotoScreen(
             .fillMaxSize()
             .background(ObsidianBlack)
     ) {
-        // 1. Full-screen CameraX Live Preview
         if (hasCameraPermission) {
             AndroidView(
                 factory = { ctx ->
@@ -152,14 +136,31 @@ fun TakePhotoScreen(
             )
         }
 
-        // 2. Rule-of-Thirds Grid & Viewfinder Corner Brackets + Center '+' Crosshair
-        RuleOfThirdsAndViewfinderGrid(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 20.dp, vertical = 96.dp)
-        )
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                val stroke1Dp = 1.dp.toPx()
+                val gridColor = PureWhite.copy(alpha = 0.22f)
 
-        // 3. Top Header Bar: ONLY uniform borderless ← Back button
+                drawLine(gridColor, Offset(w / 3f, 0f), Offset(w / 3f, h), stroke1Dp)
+                drawLine(gridColor, Offset(2f * w / 3f, 0f), Offset(2f * w / 3f, h), stroke1Dp)
+
+                drawLine(gridColor, Offset(0f, h / 3f), Offset(w, h / 3f), stroke1Dp)
+                drawLine(gridColor, Offset(0f, 2f * h / 3f), Offset(w, 2f * h / 3f), stroke1Dp)
+            }
+
+            ViewfinderOverlayDecorations(
+                modifier = Modifier.fillMaxSize(),
+                bracketColor = PureWhite.copy(alpha = 0.85f),
+                showRiverAndRings = false
+            )
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -171,7 +172,6 @@ fun TakePhotoScreen(
             )
         }
 
-        // 4. Bottom Camera Controls: Flash Toggle, Shutter Button, Camera Flip, and Live Watermark Tag
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -196,7 +196,6 @@ fun TakePhotoScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Flash toggle button
                 IconButton(
                     onClick = {
                         flashMode = when (flashMode) {
@@ -223,7 +222,6 @@ fun TakePhotoScreen(
                     )
                 }
 
-                // High-contrast monochrome Shutter Button
                 Box(
                     modifier = Modifier
                         .size(78.dp)
@@ -247,7 +245,6 @@ fun TakePhotoScreen(
                         }
                 )
 
-                // Camera Flip (Front / Back) button
                 IconButton(
                     onClick = {
                         lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
@@ -271,14 +268,14 @@ fun TakePhotoScreen(
             }
         }
 
-        // 5. Dark Overlay Confirmation Modal immediately after capturing a photo
         val stagedPreview = galleryState.pendingWatermarkedPreview
         if (stagedPreview != null) {
             PhotoUploadConfirmationModal(
                 watermarkedPreviewBitmap = stagedPreview,
                 guestName = canonicalGuest,
                 isUploading = false,
-                promptMessage = "Your photo has been stamped with the permanent watermark \"MuaraKala | Taken By $canonicalGuest\".",
+                promptMessage = "Your photo has been stamped with the permanent watermark " +
+                    "\"MuaraKala | Taken By $canonicalGuest\".",
                 confirmButtonText = "Done",
                 discardButtonText = "Discard Photo",
                 onConfirmUpload = {
@@ -292,30 +289,14 @@ fun TakePhotoScreen(
     }
 }
 
+@Preview(showBackground = true, backgroundColor = 0xFF0A0A0A)
 @Composable
-private fun RuleOfThirdsAndViewfinderGrid(
-    modifier: Modifier = Modifier
-) {
-    Box(modifier = modifier) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val stroke1Dp = 1.dp.toPx()
-            val gridColor = PureWhite.copy(alpha = 0.22f)
-
-            // Vertical rule-of-thirds lines
-            drawLine(gridColor, Offset(w / 3f, 0f), Offset(w / 3f, h), stroke1Dp)
-            drawLine(gridColor, Offset(2f * w / 3f, 0f), Offset(2f * w / 3f, h), stroke1Dp)
-
-            // Horizontal rule-of-thirds lines
-            drawLine(gridColor, Offset(0f, h / 3f), Offset(w, h / 3f), stroke1Dp)
-            drawLine(gridColor, Offset(0f, 2f * h / 3f), Offset(w, 2f * h / 3f), stroke1Dp)
-        }
-
-        ViewfinderOverlayDecorations(
-            modifier = Modifier.fillMaxSize(),
-            bracketColor = PureWhite.copy(alpha = 0.85f),
-            showRiverAndRings = false
+private fun TakePhotoScreenPreview() {
+    MuaraKalaTheme {
+        TakePhotoScreen(
+            guestName = "Elena Vance",
+            galleryViewModel = GalleryViewModel(),
+            onBack = {}
         )
     }
 }

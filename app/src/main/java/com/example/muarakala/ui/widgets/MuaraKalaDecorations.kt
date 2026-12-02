@@ -40,11 +40,6 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/**
- * Custom Jetpack Compose Canvas Vector Logo for MuaraKala:
- * Three graceful S-curved river streams ("Muara") flow together and spiral seamlessly
- * into a 6-blade camera lens aperture ("Kala").
- */
 @Composable
 fun MuaraKalaVectorEmblem(
     modifier: Modifier = Modifier,
@@ -69,94 +64,114 @@ fun MuaraKalaVectorEmblem(
             )
         }
 
-        // 1. Outer lens ring with subtle calibration breaks
-        for (i in 0 until 3) {
-            drawArc(
-                color = accentColor.copy(alpha = 0.65f),
-                startAngle = i * 120f + 12f,
-                sweepAngle = 96f,
-                useCenter = false,
-                topLeft = Offset(center.x - outerRadius, center.y - outerRadius),
-                size = Size(outerRadius * 2f, outerRadius * 2f),
-                style = Stroke(width = strokePx * 0.75f, cap = StrokeCap.Round)
-            )
-        }
+        drawEmblemOuterRing(center, outerRadius, strokePx, accentColor)
+        drawEmblemRiverStreams(center, innerRadius, w, h, strokePx, primaryColor, accentColor)
+        drawEmblemAperture(center, innerRadius, strokePx, primaryColor)
+    }
+}
 
-        // 2. Three graceful S-curved river streams converging from bottom-left / outer rim into the aperture
-        for (streamIdx in -1..1) {
-            val offsetPhase = streamIdx * (w * 0.085f)
-            val streamPath = Path().apply {
-                moveTo(w * 0.10f, h * 0.84f + offsetPhase * 0.45f)
-                cubicTo(
-                    w * 0.28f, h * (0.94f + streamIdx * 0.05f),
-                    w * 0.34f, h * (0.58f - streamIdx * 0.06f),
-                    center.x - innerRadius * 0.6f, center.y + offsetPhase * 0.4f
-                )
-            }
-            drawPath(
-                path = streamPath,
-                color = if (streamIdx == 0) primaryColor else accentColor.copy(alpha = 0.85f),
-                style = Stroke(
-                    width = if (streamIdx == 0) strokePx else strokePx * 0.8f,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round
-                )
-            )
-        }
-
-        // 3. 6-Blade Camera Lens Aperture spiral inside the estuary convergence
-        drawCircle(
-            color = primaryColor,
-            radius = innerRadius * 1.38f,
-            center = center,
-            style = Stroke(width = strokePx)
-        )
-
-        val bladeCount = 6
-        val bladeOuterR = innerRadius * 1.35f
-        val bladeInnerR = innerRadius * 0.58f
-
-        for (i in 0 until bladeCount) {
-            val startAngleRad = (i * 60.0) * PI / 180.0
-            val endAngleRad = ((i * 60.0) + 75.0) * PI / 180.0
-
-            val startPt = Offset(
-                x = center.x + (bladeOuterR * cos(startAngleRad)).toFloat(),
-                y = center.y + (bladeOuterR * sin(startAngleRad)).toFloat()
-            )
-            val endPt = Offset(
-                x = center.x + (bladeInnerR * cos(endAngleRad)).toFloat(),
-                y = center.y + (bladeInnerR * sin(endAngleRad)).toFloat()
-            )
-            val ctrlPt = Offset(
-                x = center.x + (bladeInnerR * 1.15f * cos(startAngleRad + 0.55)).toFloat(),
-                y = center.y + (bladeInnerR * 1.15f * sin(startAngleRad + 0.55)).toFloat()
-            )
-
-            val bladePath = Path().apply {
-                moveTo(startPt.x, startPt.y)
-                quadraticTo(ctrlPt.x, ctrlPt.y, endPt.x, endPt.y)
-            }
-            drawPath(
-                path = bladePath,
-                color = primaryColor.copy(alpha = 0.92f),
-                style = Stroke(width = strokePx * 0.85f, cap = StrokeCap.Round)
-            )
-        }
-
-        // Center optical pupil dot
-        drawCircle(
-            color = primaryColor,
-            radius = strokePx * 0.85f,
-            center = center
+private fun DrawScope.drawEmblemOuterRing(
+    center: Offset,
+    radius: Float,
+    strokeWidth: Float,
+    accentColor: Color
+) {
+    for (segment in 0 until 3) {
+        drawArc(
+            color = accentColor.copy(alpha = 0.65f),
+            startAngle = segment * 120f + 12f,
+            sweepAngle = 96f,
+            useCenter = false,
+            topLeft = Offset(center.x - radius, center.y - radius),
+            size = Size(radius * 2f, radius * 2f),
+            style = Stroke(width = strokeWidth * 0.75f, cap = StrokeCap.Round)
         )
     }
 }
 
-/**
- * MuaraKala Brand Lockup combining the Custom Canvas Vector Logo with the
- * `"MuaraKala"` Playfair Display Serif wordmark and optional subtitle.
- */
+private fun DrawScope.drawEmblemRiverStreams(
+    center: Offset,
+    innerRadius: Float,
+    canvasWidth: Float,
+    canvasHeight: Float,
+    strokeWidth: Float,
+    primaryColor: Color,
+    accentColor: Color
+) {
+    for (streamIndex in -1..1) {
+        val offsetPhase = streamIndex * (canvasWidth * 0.085f)
+        val streamPath = Path().apply {
+            moveTo(canvasWidth * 0.10f, canvasHeight * 0.84f + offsetPhase * 0.45f)
+            cubicTo(
+                canvasWidth * 0.28f, canvasHeight * (0.94f + streamIndex * 0.05f),
+                canvasWidth * 0.34f, canvasHeight * (0.58f - streamIndex * 0.06f),
+                center.x - innerRadius * 0.6f, center.y + offsetPhase * 0.4f
+            )
+        }
+        drawPath(
+            path = streamPath,
+            color = if (streamIndex == 0) primaryColor else accentColor.copy(alpha = 0.85f),
+            style = Stroke(
+                width = if (streamIndex == 0) strokeWidth else strokeWidth * 0.8f,
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round
+            )
+        )
+    }
+}
+
+private fun DrawScope.drawEmblemAperture(
+    center: Offset,
+    innerRadius: Float,
+    strokeWidth: Float,
+    color: Color
+) {
+    drawCircle(
+        color = color,
+        radius = innerRadius * 1.38f,
+        center = center,
+        style = Stroke(width = strokeWidth)
+    )
+
+    val bladeCount = 6
+    val bladeOuterRadius = innerRadius * 1.35f
+    val bladeInnerRadius = innerRadius * 0.58f
+
+    for (bladeIndex in 0 until bladeCount) {
+        val startAngleRad = (bladeIndex * 60.0) * PI / 180.0
+        val endAngleRad = ((bladeIndex * 60.0) + 75.0) * PI / 180.0
+
+        val startPoint = Offset(
+            x = center.x + (bladeOuterRadius * cos(startAngleRad)).toFloat(),
+            y = center.y + (bladeOuterRadius * sin(startAngleRad)).toFloat()
+        )
+        val endPoint = Offset(
+            x = center.x + (bladeInnerRadius * cos(endAngleRad)).toFloat(),
+            y = center.y + (bladeInnerRadius * sin(endAngleRad)).toFloat()
+        )
+        val controlPoint = Offset(
+            x = center.x + (bladeInnerRadius * 1.15f * cos(startAngleRad + 0.55)).toFloat(),
+            y = center.y + (bladeInnerRadius * 1.15f * sin(startAngleRad + 0.55)).toFloat()
+        )
+
+        val bladePath = Path().apply {
+            moveTo(startPoint.x, startPoint.y)
+            quadraticTo(controlPoint.x, controlPoint.y, endPoint.x, endPoint.y)
+        }
+        drawPath(
+            path = bladePath,
+            color = color.copy(alpha = 0.92f),
+            style = Stroke(width = strokeWidth * 0.85f, cap = StrokeCap.Round)
+        )
+    }
+
+    drawCircle(
+        color = color,
+        radius = strokeWidth * 0.85f,
+        center = center
+    )
+}
+
 @Composable
 fun MuaraKalaBrandLockup(
     modifier: Modifier = Modifier,
@@ -193,12 +208,6 @@ fun MuaraKalaBrandLockup(
     }
 }
 
-/**
- * Dual Background Motif Canvas Layer:
- * Uncluttered `1.dp` line art drawn behind headers and screens combining:
- * 1. 3–5 parallel S-curved river stream lines (`WaterLineSlate`)
- * 2. Faint concentric camera lens/aperture arcs and subtle calibration ticks
- */
 @Composable
 fun MuaraKalaAmbientBackground(
     modifier: Modifier = Modifier,
@@ -210,64 +219,68 @@ fun MuaraKalaAmbientBackground(
             val w = size.width
             val h = size.height
 
-            // 1. 4 Parallel S-curved river stream lines sweeping across top/middle background
-            for (i in 0 until 4) {
-                val yShift = i * 16.dp.toPx()
-                val riverPath = Path().apply {
-                    moveTo(-w * 0.05f, h * 0.16f + yShift)
-                    cubicTo(
-                        w * 0.28f, h * 0.08f + yShift,
-                        w * 0.68f, h * 0.27f + yShift,
-                        w * 1.05f, h * 0.18f + yShift
-                    )
-                }
-                drawPath(
-                    path = riverPath,
-                    color = WaterLineSlate,
-                    style = Stroke(width = stroke1Dp)
-                )
-            }
-
-            // Secondary subtle bottom estuary wave lines
-            for (i in 0 until 3) {
-                val yShift = i * 14.dp.toPx()
-                val lowerRiver = Path().apply {
-                    moveTo(-w * 0.05f, h * 0.84f + yShift)
-                    cubicTo(
-                        w * 0.35f, h * 0.91f + yShift,
-                        w * 0.72f, h * 0.77f + yShift,
-                        w * 1.05f, h * 0.85f + yShift
-                    )
-                }
-                drawPath(
-                    path = lowerRiver,
-                    color = WaterLineSlate.copy(alpha = 0.25f),
-                    style = Stroke(width = stroke1Dp)
-                )
-            }
-
-            // 2. Faint concentric camera lens & aperture rings around upper-center axis
-            val lensCenter = Offset(w * 0.86f, h * 0.14f)
-            val radii = listOf(58.dp.toPx(), 92.dp.toPx(), 128.dp.toPx())
-            radii.forEachIndexed { idx, radius ->
-                drawArc(
-                    color = WaterLineSlate.copy(alpha = 0.32f - idx * 0.06f),
-                    startAngle = 35f,
-                    sweepAngle = 230f,
-                    useCenter = false,
-                    topLeft = Offset(lensCenter.x - radius, lensCenter.y - radius),
-                    size = Size(radius * 2f, radius * 2f),
-                    style = Stroke(width = stroke1Dp)
-                )
-            }
+            drawAmbientRiverLines(w, h, stroke1Dp)
+            drawAmbientEstuaryLines(w, h, stroke1Dp)
+            drawAmbientLensArcs(w, h, stroke1Dp)
         }
         content()
     }
 }
 
-/**
- * Subtle decorative water-flow & lens-arc accent drawn inside card corners.
- */
+private fun DrawScope.drawAmbientRiverLines(w: Float, h: Float, strokeWidth: Float) {
+    for (i in 0 until 4) {
+        val yShift = i * 16.dp.toPx()
+        val riverPath = Path().apply {
+            moveTo(-w * 0.05f, h * 0.16f + yShift)
+            cubicTo(
+                w * 0.28f, h * 0.08f + yShift,
+                w * 0.68f, h * 0.27f + yShift,
+                w * 1.05f, h * 0.18f + yShift
+            )
+        }
+        drawPath(
+            path = riverPath,
+            color = WaterLineSlate,
+            style = Stroke(width = strokeWidth)
+        )
+    }
+}
+
+private fun DrawScope.drawAmbientEstuaryLines(w: Float, h: Float, strokeWidth: Float) {
+    for (i in 0 until 3) {
+        val yShift = i * 14.dp.toPx()
+        val lowerRiver = Path().apply {
+            moveTo(-w * 0.05f, h * 0.84f + yShift)
+            cubicTo(
+                w * 0.35f, h * 0.91f + yShift,
+                w * 0.72f, h * 0.77f + yShift,
+                w * 1.05f, h * 0.85f + yShift
+            )
+        }
+        drawPath(
+            path = lowerRiver,
+            color = WaterLineSlate.copy(alpha = 0.25f),
+            style = Stroke(width = strokeWidth)
+        )
+    }
+}
+
+private fun DrawScope.drawAmbientLensArcs(w: Float, h: Float, strokeWidth: Float) {
+    val lensCenter = Offset(w * 0.86f, h * 0.14f)
+    val radii = listOf(58.dp.toPx(), 92.dp.toPx(), 128.dp.toPx())
+    radii.forEachIndexed { index, radius ->
+        drawArc(
+            color = WaterLineSlate.copy(alpha = 0.32f - index * 0.06f),
+            startAngle = 35f,
+            sweepAngle = 230f,
+            useCenter = false,
+            topLeft = Offset(lensCenter.x - radius, lensCenter.y - radius),
+            size = Size(radius * 2f, radius * 2f),
+            style = Stroke(width = strokeWidth)
+        )
+    }
+}
+
 fun DrawScope.drawCardWaterAndLensCornerAccents(
     lineColor: Color = WaterLineSlate,
     bracketColor: Color = MutedSilver.copy(alpha = 0.45f)
@@ -276,7 +289,17 @@ fun DrawScope.drawCardWaterAndLensCornerAccents(
     val w = size.width
     val h = size.height
 
-    // 3 parallel S-curved river lines in bottom-right corner
+    drawCardRiverCornerLines(w, h, strokePx, lineColor)
+    drawCardLensCornerArcs(w, strokePx, lineColor)
+    drawCardCropBrackets(w, h, strokePx, bracketColor)
+}
+
+private fun DrawScope.drawCardRiverCornerLines(
+    w: Float,
+    h: Float,
+    strokeWidth: Float,
+    color: Color
+) {
     for (i in 0 until 3) {
         val offset = i * 9.dp.toPx()
         val path = Path().apply {
@@ -289,47 +312,55 @@ fun DrawScope.drawCardWaterAndLensCornerAccents(
         }
         drawPath(
             path = path,
-            color = lineColor,
-            style = Stroke(width = strokePx)
+            color = color,
+            style = Stroke(width = strokeWidth)
         )
     }
-
-    // Concentric camera lens arc in top-right corner
-    val r1 = 36.dp.toPx()
-    val r2 = 54.dp.toPx()
-    drawArc(
-        color = lineColor,
-        startAngle = 95f,
-        sweepAngle = 80f,
-        useCenter = false,
-        topLeft = Offset(w - r1, -r1),
-        size = Size(r1 * 2f, r1 * 2f),
-        style = Stroke(width = strokePx)
-    )
-    drawArc(
-        color = lineColor,
-        startAngle = 95f,
-        sweepAngle = 80f,
-        useCenter = false,
-        topLeft = Offset(w - r2, -r2),
-        size = Size(r2 * 2f, r2 * 2f),
-        style = Stroke(width = strokePx)
-    )
-
-    // Viewfinder corner crop brackets (top-left & bottom-right)
-    val pad = 8.dp.toPx()
-    val len = 10.dp.toPx()
-    // Top-left bracket
-    drawLine(bracketColor, Offset(pad, pad), Offset(pad + len, pad), strokeWidth = strokePx)
-    drawLine(bracketColor, Offset(pad, pad), Offset(pad, pad + len), strokeWidth = strokePx)
-    // Bottom-right bracket
-    drawLine(bracketColor, Offset(w - pad, h - pad), Offset(w - pad - len, h - pad), strokeWidth = strokePx)
-    drawLine(bracketColor, Offset(w - pad, h - pad), Offset(w - pad, h - pad - len), strokeWidth = strokePx)
 }
 
-/**
- * Filmstrip Section Divider (`•••••••• TIMELINE ••••••••`) used in Admin Event creation/settings forms.
- */
+private fun DrawScope.drawCardLensCornerArcs(
+    w: Float,
+    strokeWidth: Float,
+    color: Color
+) {
+    val innerRadius = 36.dp.toPx()
+    val outerRadius = 54.dp.toPx()
+    drawArc(
+        color = color,
+        startAngle = 95f,
+        sweepAngle = 80f,
+        useCenter = false,
+        topLeft = Offset(w - innerRadius, -innerRadius),
+        size = Size(innerRadius * 2f, innerRadius * 2f),
+        style = Stroke(width = strokeWidth)
+    )
+    drawArc(
+        color = color,
+        startAngle = 95f,
+        sweepAngle = 80f,
+        useCenter = false,
+        topLeft = Offset(w - outerRadius, -outerRadius),
+        size = Size(outerRadius * 2f, outerRadius * 2f),
+        style = Stroke(width = strokeWidth)
+    )
+}
+
+private fun DrawScope.drawCardCropBrackets(
+    w: Float,
+    h: Float,
+    strokeWidth: Float,
+    color: Color
+) {
+    val pad = 8.dp.toPx()
+    val len = 10.dp.toPx()
+
+    drawLine(color, Offset(pad, pad), Offset(pad + len, pad), strokeWidth = strokeWidth)
+    drawLine(color, Offset(pad, pad), Offset(pad, pad + len), strokeWidth = strokeWidth)
+
+    drawLine(color, Offset(w - pad, h - pad), Offset(w - pad - len, h - pad), strokeWidth = strokeWidth)
+    drawLine(color, Offset(w - pad, h - pad), Offset(w - pad, h - pad - len), strokeWidth = strokeWidth)
+}
+
 @Composable
 fun FilmstripDivider(
     label: String,
@@ -353,10 +384,6 @@ fun FilmstripDivider(
     }
 }
 
-/**
- * Draws a square QR / Camera Viewfinder frame with crisp white corner brackets,
- * center `+` crosshair, sweeping river-flow lines, and faint concentric lens rings.
- */
 @Composable
 fun ViewfinderOverlayDecorations(
     modifier: Modifier = Modifier,
@@ -371,68 +398,91 @@ fun ViewfinderOverlayDecorations(
         val bracketStroke = 2.dp.toPx()
 
         if (showRiverAndRings) {
-            // Concentric lens rings
-            listOf(w * 0.30f, w * 0.42f, w * 0.54f).forEachIndexed { idx, radius ->
-                drawCircle(
-                    color = WaterLineSlate.copy(alpha = 0.42f - idx * 0.08f),
-                    radius = radius,
-                    center = center,
-                    style = Stroke(width = stroke1Dp)
-                )
-            }
-
-            // Sweeping river-flow lines across the viewfinder
-            for (i in -1..1) {
-                val shift = i * 18.dp.toPx()
-                val path = Path().apply {
-                    moveTo(0f, center.y + shift + 24.dp.toPx())
-                    cubicTo(
-                        w * 0.32f, center.y - 34.dp.toPx() + shift,
-                        w * 0.68f, center.y + 38.dp.toPx() + shift,
-                        w, center.y - 18.dp.toPx() + shift
-                    )
-                }
-                drawPath(
-                    path = path,
-                    color = WaterLineSlate.copy(alpha = 0.55f),
-                    style = Stroke(width = stroke1Dp)
-                )
-            }
+            drawViewfinderLensRings(w, center, stroke1Dp)
+            drawViewfinderRiverLines(w, center, stroke1Dp)
         }
 
-        // Crisp white corner crop brackets
-        val inset = 2.dp.toPx()
-        val cornerLen = 26.dp.toPx()
+        drawViewfinderCornerBrackets(w, h, bracketColor, bracketStroke)
+        drawViewfinderCrosshair(center, bracketColor, stroke1Dp)
+    }
+}
 
-        // Top-Left
-        drawLine(bracketColor, Offset(inset, inset), Offset(inset + cornerLen, inset), bracketStroke, StrokeCap.Square)
-        drawLine(bracketColor, Offset(inset, inset), Offset(inset, inset + cornerLen), bracketStroke, StrokeCap.Square)
-
-        // Top-Right
-        drawLine(bracketColor, Offset(w - inset, inset), Offset(w - inset - cornerLen, inset), bracketStroke, StrokeCap.Square)
-        drawLine(bracketColor, Offset(w - inset, inset), Offset(w - inset, inset + cornerLen), bracketStroke, StrokeCap.Square)
-
-        // Bottom-Left
-        drawLine(bracketColor, Offset(inset, h - inset), Offset(inset + cornerLen, h - inset), bracketStroke, StrokeCap.Square)
-        drawLine(bracketColor, Offset(inset, h - inset), Offset(inset, h - inset - cornerLen), bracketStroke, StrokeCap.Square)
-
-        // Bottom-Right
-        drawLine(bracketColor, Offset(w - inset, h - inset), Offset(w - inset - cornerLen, h - inset), bracketStroke, StrokeCap.Square)
-        drawLine(bracketColor, Offset(w - inset, h - inset), Offset(w - inset, h - inset - cornerLen), bracketStroke, StrokeCap.Square)
-
-        // Center '+' crosshair
-        val crossArm = 10.dp.toPx()
-        drawLine(
-            color = bracketColor.copy(alpha = 0.78f),
-            start = Offset(center.x - crossArm, center.y),
-            end = Offset(center.x + crossArm, center.y),
-            strokeWidth = stroke1Dp
-        )
-        drawLine(
-            color = bracketColor.copy(alpha = 0.78f),
-            start = Offset(center.x, center.y - crossArm),
-            end = Offset(center.x, center.y + crossArm),
-            strokeWidth = stroke1Dp
+private fun DrawScope.drawViewfinderLensRings(
+    w: Float,
+    center: Offset,
+    strokeWidth: Float
+) {
+    listOf(w * 0.30f, w * 0.42f, w * 0.54f).forEachIndexed { index, radius ->
+        drawCircle(
+            color = WaterLineSlate.copy(alpha = 0.42f - index * 0.08f),
+            radius = radius,
+            center = center,
+            style = Stroke(width = strokeWidth)
         )
     }
+}
+
+private fun DrawScope.drawViewfinderRiverLines(
+    w: Float,
+    center: Offset,
+    strokeWidth: Float
+) {
+    for (i in -1..1) {
+        val shift = i * 18.dp.toPx()
+        val path = Path().apply {
+            moveTo(0f, center.y + shift + 24.dp.toPx())
+            cubicTo(
+                w * 0.32f, center.y - 34.dp.toPx() + shift,
+                w * 0.68f, center.y + 38.dp.toPx() + shift,
+                w, center.y - 18.dp.toPx() + shift
+            )
+        }
+        drawPath(
+            path = path,
+            color = WaterLineSlate.copy(alpha = 0.55f),
+            style = Stroke(width = strokeWidth)
+        )
+    }
+}
+
+private fun DrawScope.drawViewfinderCornerBrackets(
+    w: Float,
+    h: Float,
+    bracketColor: Color,
+    bracketStroke: Float
+) {
+    val inset = 2.dp.toPx()
+    val cornerLen = 26.dp.toPx()
+
+    drawLine(bracketColor, Offset(inset, inset), Offset(inset + cornerLen, inset), bracketStroke, StrokeCap.Square)
+    drawLine(bracketColor, Offset(inset, inset), Offset(inset, inset + cornerLen), bracketStroke, StrokeCap.Square)
+
+    drawLine(bracketColor, Offset(w - inset, inset), Offset(w - inset - cornerLen, inset), bracketStroke, StrokeCap.Square)
+    drawLine(bracketColor, Offset(w - inset, inset), Offset(w - inset, inset + cornerLen), bracketStroke, StrokeCap.Square)
+
+    drawLine(bracketColor, Offset(inset, h - inset), Offset(inset + cornerLen, h - inset), bracketStroke, StrokeCap.Square)
+    drawLine(bracketColor, Offset(inset, h - inset), Offset(inset, h - inset - cornerLen), bracketStroke, StrokeCap.Square)
+
+    drawLine(bracketColor, Offset(w - inset, h - inset), Offset(w - inset - cornerLen, h - inset), bracketStroke, StrokeCap.Square)
+    drawLine(bracketColor, Offset(w - inset, h - inset), Offset(w - inset, h - inset - cornerLen), bracketStroke, StrokeCap.Square)
+}
+
+private fun DrawScope.drawViewfinderCrosshair(
+    center: Offset,
+    color: Color,
+    strokeWidth: Float
+) {
+    val crossArm = 10.dp.toPx()
+    drawLine(
+        color = color.copy(alpha = 0.78f),
+        start = Offset(center.x - crossArm, center.y),
+        end = Offset(center.x + crossArm, center.y),
+        strokeWidth = strokeWidth
+    )
+    drawLine(
+        color = color.copy(alpha = 0.78f),
+        start = Offset(center.x, center.y - crossArm),
+        end = Offset(center.x, center.y + crossArm),
+        strokeWidth = strokeWidth
+    )
 }
